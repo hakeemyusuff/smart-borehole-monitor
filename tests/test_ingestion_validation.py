@@ -306,3 +306,57 @@ def test_valid_water_level_ingestion_endpoint(
     assert arguments["readings"][0].captured_at == datetime.fromisoformat(
         valid_payload["readings"][0]["captured_at"]
     )
+
+
+def test_missing_device_id_header(
+    client,
+    device_headers,
+    valid_payload,
+    mock_ingestion,
+):
+    del device_headers["x-device-id"]
+
+    response = client.post(
+        WATER_LEVEL_ENDPOINT,
+        headers=device_headers,
+        json=valid_payload,
+    )
+
+    assert response.status_code == 422
+
+    body = response.json()
+
+    assert_validation_error(
+        body,
+        "missing",
+        ["header", "x-device-id"],
+    )
+
+    mock_ingestion.assert_not_called()
+
+
+def test_missing_device_key_header(
+    client,
+    device_headers,
+    valid_payload,
+    mock_ingestion,
+):
+    del device_headers["x-device-key"]
+
+    response = client.post(
+        WATER_LEVEL_ENDPOINT,
+        headers=device_headers,
+        json=valid_payload,
+    )
+
+    assert response.status_code == 422
+
+    body = response.json()
+
+    assert_validation_error(
+        body,
+        "missing",
+        ["header", "x-device-key"],
+    )
+
+    mock_ingestion.assert_not_called()
